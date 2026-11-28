@@ -37,11 +37,12 @@ app.mount('#app')
 ```
 app.use(vMemoryStats, {
   enabled: import.meta.env.DEV, // default: true. Set to false to render nothing, e.g. in production
-  position: 'bottom-left' // 'top-right' (default), 'top-left', 'bottom-right', 'bottom-left'
+  position: 'bottom-left', // 'top-right' (default), 'top-left', 'bottom-right', 'bottom-left'
+  warnOnGrowth: true // default: false. Or { mb: 20, seconds: 10 }; see "Finding a leak" below
 })
 ```
 
-- The overlay is removed and its update loop stopped when you call `app.unmount()`.
+- The overlay is removed, its update loop stopped and its memory released when you call `app.unmount()`.
 - Safe to install during server-side rendering (Nuxt, etc.): it does nothing without a DOM.
 - TypeScript types are included.
 
@@ -59,6 +60,16 @@ or
 open -a 'Google Chrome' --args --enable-precise-memory-info --enable-memory-info
 ```
 
+## Finding a leak
+
+The graph tells you memory is growing, not what is growing. For that, use heap snapshots.
+
+**1. Get a warning.** With `warnOnGrowth: true`, the plugin watches the heap's *floor*: the lowest reading in each 10-second window. Garbage collection makes the heap rise and fall, so a high peak means little. A floor that keeps climbing is what a leak looks like. Each time the floor rises by 20 MB, you get a console warning that starts with `[vue3-memorystats] JS heap floor rose by`, followed by an object with `fromBytes`, `toBytes` and `seconds`. It needs `--enable-precise-memory-info`: with rounded readings the floor rarely moves, so it stays quiet.
+
+**2. Compare two snapshots.** In DevTools > Memory, take a heap snapshot, repeat the action you suspect (open and close a dialog, change route), take another, and choose *Comparison*. In a Vue app, look for component instances, detached DOM nodes and closures that should have gone away on unmount.
+
+**With an AI agent.** If you use the [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) (v1.13 or later), the agent can see the warning through `list_console_messages`. It can then take snapshots, diff them with `compare_heapsnapshots` and run `analyze_heapsnapshot_contexts` to see which closures keep memory alive. It can also analyse `.heapsnapshot` files you saved yourself, without a browser.
+
 ## Troubleshooting
 
 **The number never changes.** Without `--enable-precise-memory-info`, Chromium reports a rounded value that is rarely updated, so the graph can look frozen however much memory your page uses (it commonly sticks at a single value such as `9.54 MB`). Restart the browser with the flag as shown above. The [live demo](https://rohilv.github.io/vue3-memorystats/) tells you when it detects this.
@@ -74,4 +85,9 @@ open -a 'Google Chrome' --args --enable-precise-memory-info --enable-memory-info
 npm install
 // run example locally and start server
 npm run dev
+// unit tests (no browser)
+npm test
+// browser tests in Chromium (unmount releases memory, warnOnGrowth works)
+npx playwright install chromium
+npm run test:browser
 ```

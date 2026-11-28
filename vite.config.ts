@@ -17,6 +17,8 @@ export default defineConfig({
   },
   publicDir: false,
   build: {
+    // The output has minified names; maps let DevTools show the original ones
+    sourcemap: true,
     lib: {
       entry: fileURLToPath(new URL('./src/js/vMemoryStats.js', import.meta.url)),
       name: 'vMemoryStats',
