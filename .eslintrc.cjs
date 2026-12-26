@@ -3,7 +3,7 @@ require('@rushstack/eslint-patch/modern-module-resolution')
 
 module.exports = {
   root: true,
-  ignorePatterns: ['*.d.ts'],
+  ignorePatterns: ['*.d.ts', 'packages/'],
   'extends': [
     'plugin:vue/vue3-essential',
     'eslint:recommended',

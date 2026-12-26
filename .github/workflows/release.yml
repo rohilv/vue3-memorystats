@@ -6,6 +6,8 @@ on:
 
 jobs:
   publish-npm:
+    # Releases tagged nuxt-v* belong to packages/nuxt (see release-nuxt.yml)
+    if: ${{ !startsWith(github.event.release.tag_name, 'nuxt-v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

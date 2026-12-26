@@ -1,0 +1,57 @@
+name: Nuxt module
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/nuxt/**'
+      - '.github/workflows/nuxt.yml'
+  pull_request:
+    paths:
+      - 'packages/nuxt/**'
+      - '.github/workflows/nuxt.yml'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: packages/nuxt
+
+jobs:
+  e2e:
+    name: playground (node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Nuxt 4 needs Node 22.22+ / 24.15+ / 26
+        node-version: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: packages/nuxt/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm test
+
+  consumer:
+    name: packed module on nuxt ${{ matrix.nuxt }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        nuxt: ['3.21.0', '^4.0.0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/nuxt/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:consumer -- '${{ matrix.nuxt }}'

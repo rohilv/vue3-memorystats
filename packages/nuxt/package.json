@@ -1,0 +1,65 @@
+{
+  "name": "nuxt-memorystats",
+  "version": "0.1.0",
+  "description": "Nuxt module that shows a live JS heap memory graph (and optional leak warnings) while you develop. Wraps vue3-memorystats.",
+  "license": "MIT",
+  "author": "Rohil Visariya",
+  "homepage": "https://github.com/rohilv/vue3-memorystats/tree/main/packages/nuxt#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rohilv/vue3-memorystats.git",
+    "directory": "packages/nuxt"
+  },
+  "bugs": {
+    "url": "https://github.com/rohilv/vue3-memorystats/issues"
+  },
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "memory",
+    "memory-stats",
+    "heap",
+    "performance",
+    "devtools"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+  "main": "./dist/module.mjs",
+  "typesVersions": {
+    "*": {
+      ".": [
+        "./dist/types.d.mts"
+      ]
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "nuxt dev playground",
+    "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxt prepare playground",
+    "build": "nuxt-module-build prepare && nuxt-module-build build",
+    "prepack": "nuxt-module-build prepare && nuxt-module-build build",
+    "test": "node --test test/*.test.mjs",
+    "test:consumer": "node test/consumer.mjs"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^4.0.0",
+    "vue3-memorystats": "^0.4.0"
+  },
+  "devDependencies": {
+    "@nuxt/module-builder": "^1.0.4",
+    "@nuxt/schema": "^4.7.1",
+    "@types/node": "^22.0.0",
+    "nuxt": "^4.7.1",
+    "playwright": "1.63.0",
+    "typescript": "^5.9.3",
+    "vue": "^3.5.0",
+    "vue-tsc": "^3.0.0"
+  }
+}
