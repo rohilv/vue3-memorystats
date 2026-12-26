@@ -46,6 +46,11 @@ app.use(vMemoryStats, {
 - Safe to install during server-side rendering (Nuxt, etc.): it does nothing without a DOM.
 - TypeScript types are included.
 
+## Nuxt
+
+Using Nuxt? Use the module: [`nuxt-memorystats`](packages/nuxt#readme). It shows the overlay in `nuxt dev`, adds nothing
+to production builds, and is configured from `nuxt.config.ts`.
+
 ## Start your browser with --enable-precise-memory-info
 
 The examples below use Chrome. For another Chromium-based browser (such as Edge), pass the same flags to that browser's executable.

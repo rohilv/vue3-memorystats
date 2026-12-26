@@ -1,0 +1,36 @@
+name: Release Nuxt module
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  publish-npm:
+    # Only releases tagged nuxt-v<version>, e.g. nuxt-v0.1.0
+    if: ${{ startsWith(github.event.release.tag_name, 'nuxt-v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC); no token needed
+    defaults:
+      run:
+        working-directory: packages/nuxt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org/
+          cache: npm
+          cache-dependency-path: packages/nuxt/package-lock.json
+      # Trusted publishing requires npm >= 11.5.1
+      - run: npm install -g npm@^11.5.1
+      - name: Tag must match package.json version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "$TAG" = "nuxt-v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm test
+      - run: npm publish
